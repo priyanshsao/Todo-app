@@ -8,6 +8,6 @@ metadata:
 spec:
   containers:
     - name: backend-container
-      image: priyanshsao/todo-app-server:v1
+      image: priyanshsao/todoapp-server:v2
       ports:
         - containerPort: 8080

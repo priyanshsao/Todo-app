@@ -8,7 +8,7 @@ metadata:
 spec:
   containers:
     - name: frontend-container
-      image: priyanshsao/todo-app-ui:v1
+      image: priyanshsao/todo-app-ui:v2
       ports:
         - containerPort: 80
          
