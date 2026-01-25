@@ -1,7 +1,12 @@
 import { useRef, useState } from "react";
+import { useNotification } from "./helpers/NotificationContext";
+import { useUpdate } from "./helpers/UpdateContext";
 
-function AddModal({updatefunc, update, setNotification}) {
+function AddModal() {
+  const { update, callUpdate } = useUpdate();
   const [loading, setLoading] = useState(false);
+  const { setNotification } = useNotification();
+
   const titleref = useRef();
   const descriptionref = useRef();
   const dateref = useRef();
@@ -15,14 +20,16 @@ function AddModal({updatefunc, update, setNotification}) {
     let date = dateConv();
     console.log(date);
 
-    fetch(`/api/items`, {
+    fetch("https://todoapp-server-rxqk.onrender.com/items", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        id: 0,
         title: title,
         description: description,
         date: date,
-        icon: "", // leave empty → will get default
+        icon: "",
+        Status: false,
       }),
     })
       .then((res) => res.json())
@@ -30,33 +37,31 @@ function AddModal({updatefunc, update, setNotification}) {
         console.log("Created:", data);
         setLoading(false);
         document.getElementById("my_modal_3").close();
-        updatefunc(!update);
-        setNotification("item created successfully");
+        callUpdate(!update);
+        setNotification([1, "item created successfully"]);
       })
       .catch((err) => {
         console.error("Error creating item:", err);
         setLoading(false);
-        setNotification("Error creating item");
+        document.getElementById("my_modal_3").close();
+        setNotification([0, "Error creating item"]);
       });
-};
+  }
 
- function dateConv() {
-  const input = dateref.current.value; // example date string
-  const date = new Date(input);
+  function dateConv() {
+    const input = dateref.current.value;
+    const date = new Date(input);
 
-  // Format to "12 May"
-  const options = { day: "2-digit", month: "short" };
-  const output = date.toLocaleDateString("en-US", options);
-  return output;
- };
-  
+    const options = { day: "2-digit", month: "short" };
+    const output = date.toLocaleDateString("en-US", options);
+    return output;
+  }
+
   return (
     <>
-      {/* You can open the modal using document.getElementById('ID').showModal() method */}
       <dialog id="my_modal_3" className="modal">
         <div className="modal-box">
           <form method="dialog">
-            {/* if there is a button in form, it will close the modal */}
             <button className="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">
               ✕
             </button>
@@ -65,10 +70,19 @@ function AddModal({updatefunc, update, setNotification}) {
 
           <label className="input m-4">
             <span className="label">Title</span>
-            <input ref={titleref} type="text" placeholder="shopping, study, cooking etc" />
+            <input
+              ref={titleref}
+              type="text"
+              placeholder="shopping, study, cooking etc"
+            />
           </label>
 
-          <input ref={descriptionref} placeholder="enter description..."type="text" className="input m-4" />
+          <input
+            ref={descriptionref}
+            placeholder="enter description..."
+            type="text"
+            className="input m-4"
+          />
           <input ref={dateref} type="date" className="input m-4" />
 
           <button
@@ -78,9 +92,9 @@ function AddModal({updatefunc, update, setNotification}) {
           >
             {loading ? (
               <span className="loading loading-spinner loading-xs"></span>
-            ) : 
+            ) : (
               <span>Create</span>
-            }
+            )}
           </button>
         </div>
       </dialog>

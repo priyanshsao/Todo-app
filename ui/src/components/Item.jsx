@@ -1,60 +1,91 @@
 import { useState } from "react";
+import { useDone } from "./helpers/done";
+import { useNotification } from "./helpers/NotificationContext";
 
-function Item({ id, title, description,  onDelete, icon, date, notification, setNotification}) {
+function Item({ id, title, description, onDelete, icon, date, finish }) {
   const [loading, setLoading] = useState(false);
-  
-  const handleDelete = async (id) => {
+  const { setNotification } = useNotification();
+  const [hovered, setHover] = useState(false);
+  const done = useDone();
+
+  const handleDelete = (id) => {
     setLoading(true);
 
-    fetch(`/api/items/${id}`, {
+    fetch(`https://todoapp-server-rxqk.onrender.com/items/${id}`, {
       method: "DELETE",
     })
       .then((res) => {
         if (res.ok) {
-          let notify = "item deleted successfully";
+          let notify = "Item deleted successfully";
           setLoading(false);
           onDelete(id);
-          setNotification(notify);
+          setNotification([1, notify]);
         } else {
-          let notify = "item deletion unsuccessfull";
+          let notify = "Item deletion unsuccessfull";
           setLoading(false);
-          setNotification(notify);
+          setNotification([0, notify]);
         }
       })
-      .catch((err) => console.error("Error deleting item:", err));
+      .catch((err) => {
+        console.error("Error deleting item:", err);
+        let notify = "Item deletion unsuccessfull";
+        setLoading(false);
+        setNotification([0, notify]);
+      });
   };
 
   return (
     <li className="list-row">
       <div>
-        <img className="size-10 rounded-box" src={icon} />
+        <button
+          className="btn btn-circle btn-ghost"
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          disabled={finish}
+          onClick={() => done(id)}
+        >
+          {hovered || finish ? (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#30cf68"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-circle-check-icon lucide-circle-check"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          ) : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-circle-icon lucide-circle"
+            >
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+          )}
+        </button>
       </div>
       <div>
         <div>{title}</div>
         <div className="text-xs uppercase font-semibold opacity-60">
           {description}
         </div>
-        <div className="badge badge-outline badge-xs badge-primary">
-          {date}
-        </div>
+        <div className="badge badge-outline badge-xs badge-primary">{date}</div>
       </div>
-      <button className="btn btn-circle btn-ghost">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#4e1fd1"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="lucide lucide-circle-check-big-icon lucide-circle-check-big"
-        >
-          <path d="M21.801 10A10 10 0 1 1 17 3.335" />
-          <path d="m9 11 3 3L22 4" />
-        </svg>
-      </button>
+
       <button
         className="btn btn-square btn-ghost"
         onClick={() => handleDelete(id)}

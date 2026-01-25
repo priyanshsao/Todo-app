@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from "lucide-react";
 
 function Navbar() {
   return (
@@ -28,7 +28,9 @@ function Navbar() {
           >
             <li>
               <a
-                onClick={() => document.getElementById("my_modal_3").showModal()}
+                onClick={() =>
+                  document.getElementById("my_modal_3").showModal()
+                }
               >
                 Add item
               </a>
@@ -55,9 +57,9 @@ function Navbar() {
         <ul className="menu menu-horizontal px-1">
           <li>
             <a
-                onClick={() => document.getElementById("my_modal_3").showModal()}
+              onClick={() => document.getElementById("my_modal_3").showModal()}
             >
-                Add item
+              Add item
             </a>
           </li>
           <li>
@@ -81,8 +83,11 @@ function Navbar() {
       <div className="navbar-end">
         <a className="btn">Signup</a>
       </div>
-      <button className="btn btn-lg btn-primary btn-circle shadow-3xl shadow-amber-50 absolute right-9 bottom-5 z-10 transition-transform duration-300 hover:rotate-90" onClick={() => document.getElementById("my_modal_3").showModal()}>
-        <Plus/>
+      <button
+        className="btn btn-lg btn-primary btn-circle shadow-3xl shadow-amber-50 absolute right-9 bottom-5 z-10 transition-transform duration-300 hover:rotate-90"
+        onClick={() => document.getElementById("my_modal_3").showModal()}
+      >
+        <Plus />
       </button>
     </div>
   );

@@ -17,19 +17,20 @@ type Item struct {
 	Description string `json:"description"`
 	Date        string `json:"date"`
 	Icon        string `json:"icon"`
+	Status      bool   `json:"status"`
 }
 
 var items = []Item{
-	{ID: 1, Title: "Play", Description: "Need to play football", Date: "12-05-2025", Icon: defaultIcon},
-	{ID: 2, Title: "Study", Description: "Need to study maths", Date: "12-05-2025", Icon: defaultIcon},
-	{ID: 3, Title: "Shopping", Description: "Need to go to shopping", Date: "12-05-2025", Icon: defaultIcon},
+	{ID: 1, Title: "Play", Description: "Need to play football", Date: "12-05-2025", Icon: defaultIcon, Status: false},
+	{ID: 2, Title: "Study", Description: "Need to study maths", Date: "12-05-2025", Icon: defaultIcon, Status: false},
+	{ID: 3, Title: "Shopping", Description: "Need to go to shopping", Date: "12-05-2025", Icon: defaultIcon, Status: false},
 }
 
 // CORS middleware
 func enableCORS(w http.ResponseWriter) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
-	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
-	w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+	w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+	w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 }
 
 func getItems(w http.ResponseWriter, r *http.Request) {
@@ -37,6 +38,7 @@ func getItems(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodOptions {
 		return
 	}
+
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(items)
 }
@@ -47,7 +49,6 @@ func deleteItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Extract ID from URL path `/items/{id}`
 	parts := strings.Split(r.URL.Path, "/")
 	if len(parts) < 3 {
 		http.Error(w, "Invalid request", http.StatusBadRequest)
@@ -60,8 +61,8 @@ func deleteItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	time.Sleep(1*time.Second)
-	// Find and delete item
+	time.Sleep(1 * time.Second)
+
 	for i, item := range items {
 		if item.ID == id {
 			items = append(items[:i], items[i+1:]...)
@@ -89,8 +90,15 @@ func createItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	time.Sleep(1 * time.Second)
-	// Generate a new ID (auto-increment style)
+	for i := range items {
+		if items[i].ID == newItem.ID {
+			items[i].Status = true
+			w.WriteHeader(http.StatusOK)
+			json.NewEncoder(w).Encode(items[i])
+			return
+		}
+	}
+
 	newID := 1
 	if len(items) > 0 {
 		newID = items[len(items)-1].ID + 1
@@ -109,8 +117,45 @@ func createItem(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(newItem)
 }
 
+func markDone(w http.ResponseWriter, r *http.Request) {
+	enableCORS(w)
+
+	if r.Method == http.MethodOptions {
+		w.WriteHeader(http.StatusOK)
+		return
+	}
+
+	if r.Method != http.MethodPut {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	parts := strings.Split(r.URL.Path, "/")
+	if len(parts) < 4 {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
+		return
+	}
+
+	id, err := strconv.Atoi(parts[3])
+	if err != nil {
+		http.Error(w, "Invalid ID", http.StatusBadRequest)
+		return
+	}
+
+	for i := range items {
+		if items[i].ID == id {
+			items[i].Status = true
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(items[i])
+			return
+		}
+	}
+
+	http.Error(w, "Item not found", http.StatusNotFound)
+}
 
 func main() {
+	http.HandleFunc("/items/done/", markDone)
 	http.HandleFunc("/items", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			getItems(w, r)
@@ -125,7 +170,6 @@ func main() {
 
 	http.HandleFunc("/items/", deleteItem)
 
-	log.Println("✅ Server running on http://localhost:8080")
+	log.Println("Server running on http://localhost:8080")
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
-
